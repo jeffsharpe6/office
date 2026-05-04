@@ -4,10 +4,5 @@
     <rect width="72" height="72" rx="4" fill="#fffef9"/>
     <path fill="#20252b" d="M24 0h12v12H24zM60 0h12v12H60zM0 24h12v12H0zM36 24h12v12H36zM60 24h12v12H60zM24 36h12v12H24zM0 60h12v12H0zM36 60h12v12H36z"/>
     <path fill="none" stroke="#20252b" stroke-width="2" d="M12 0v72M24 0v72M36 0v72M48 0v72M60 0v72M0 12h72M0 24h72M0 36h72M0 48h72M0 60h72"/>
-    <text x="5" y="10" fill="#66717d" font-family="Arial, sans-serif" font-size="8" font-weight="700">1</text>
-    <text x="17" y="10" fill="#66717d" font-family="Arial, sans-serif" font-size="8" font-weight="700">2</text>
-    <text x="41" y="10" fill="#66717d" font-family="Arial, sans-serif" font-size="8" font-weight="700">3</text>
-    <text x="6" y="69" fill="#b3262d" font-family="Arial, sans-serif" font-size="16" font-weight="900">D</text>
-    <text x="18" y="69" fill="#b3262d" font-family="Arial, sans-serif" font-size="16" font-weight="900">M</text>
   </g>
 </svg>
