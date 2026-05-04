@@ -344,7 +344,13 @@
       .board-wrap {
         justify-items: start;
         overflow-x: auto;
+        min-width: 0;
         padding-bottom: 4px;
+      }
+
+      .puzzle-title {
+        width: min(100%, calc(100vw - 28px));
+        padding-right: 14px;
       }
     }
   </style>
@@ -380,13 +386,13 @@
       <div class="board-wrap">
         <div class="puzzle-title">
           <span id="puzzleName"></span>
-          <span id="directionHint">Across</span>
         </div>
         <div class="board" id="board" aria-label="Crossword grid"></div>
         <div class="controls">
           <button class="btn" id="submitBtn" type="button">Submit Guess</button>
           <button class="btn secondary" id="checkBtn" type="button">Check Letters</button>
           <button class="btn secondary" id="clearBtn" type="button">Clear Puzzle</button>
+          <button class="btn secondary" id="adminNextBtn" type="button" hidden>Next Puzzle</button>
         </div>
         <div class="message" id="message" role="status" aria-live="polite"></div>
       </div>
@@ -416,82 +422,180 @@
   <script>
     const puzzles = [
       {
-        name: "Scranton Branch",
-        rows: 11,
-        cols: 13,
-        entries: [
-          { id: "p1a1", direction: "across", row: 1, col: 1, answer: "SCRANTON", clue: "Pennsylvania city where the branch is based." },
-          { id: "p1a4", direction: "across", row: 3, col: 0, answer: "BEET", clue: "Farm crop closely tied to Dwight's family land." },
-          { id: "p1a7", direction: "across", row: 5, col: 7, answer: "AWARDS", clue: "What Michael hands out at the Dundies." },
-          { id: "p1a8", direction: "across", row: 7, col: 2, answer: "CHILI", clue: "Kevin's famous homemade dish." },
-          { id: "p1a9", direction: "across", row: 9, col: 4, answer: "PRANK", clue: "Jim's favored office pastime." },
-          { id: "p1d2", direction: "down", row: 1, col: 2, answer: "CREED", clue: "Mysterious quality assurance employee with a shadowy past." },
-          { id: "p1d3", direction: "down", row: 1, col: 6, answer: "TOBY", clue: "HR representative Michael would rather avoid." },
-          { id: "p1d5", direction: "down", row: 2, col: 1, answer: "KEVIN", clue: "Accountant who treats chili as a serious craft." },
-          { id: "p1d6", direction: "down", row: 2, col: 7, answer: "OSCAR", clue: "Accountant known for being especially precise." }
+        name: "Reception Desk",
+        gridRows: [
+          "#D##ROY",
+          "#W##Y##",
+          "MICHAEL",
+          "#G##N##",
+          "#H#####",
+          "#TOBY##",
+          "##S##K#",
+          "##CREED",
+          "##A##V#",
+          "##R#JIM",
+          "#####N#"
         ]
       },
       {
         name: "Conference Room",
-        rows: 11,
-        cols: 13,
-        entries: [
-          { id: "p2a1", direction: "across", row: 1, col: 2, answer: "DUNDIES", clue: "Michael's annual employee award show." },
-          { id: "p2a4", direction: "across", row: 3, col: 0, answer: "RYAN", clue: "Temp who later rises quickly through corporate." },
-          { id: "p2a6", direction: "across", row: 5, col: 4, answer: "MUG", clue: "Common desk item with World's Best Boss energy." },
-          { id: "p2a8", direction: "across", row: 7, col: 1, answer: "JELLO", clue: "Substance used in one of Jim's classic desk pranks." },
-          { id: "p2a9", direction: "across", row: 9, col: 5, answer: "MEREDITH", clue: "Supplier relations employee with a wild streak." },
-          { id: "p2d2", direction: "down", row: 1, col: 10, answer: "DWIGHT", clue: "Assistant to the regional manager." },
-          { id: "p2d3", direction: "down", row: 1, col: 8, answer: "STANLEY", clue: "Salesman strongly associated with pretzel day." },
-          { id: "p2d5", direction: "down", row: 3, col: 1, answer: "YOGA", clue: "Activity Jan brings into Michael's domestic life." },
-          { id: "p2d7", direction: "down", row: 5, col: 6, answer: "GABE", clue: "Tall Sabre employee who dates Erin." }
+        gridRows: [
+          "#######B####",
+          "####MOSE####",
+          "CHILI##E####",
+          "####F##T####",
+          "####F##S####",
+          "##JELLO#####",
+          "####I##T####",
+          "##DUNDIES###",
+          "#######A####",
+          "#######PRANK",
+          "#######O####",
+          "##SCHRUTE###"
         ]
       },
       {
         name: "Warehouse Run",
-        rows: 11,
-        cols: 12,
-        entries: [
-          { id: "p3a1", direction: "across", row: 1, col: 1, answer: "PAM", clue: "Receptionist turned salesperson and artist." },
-          { id: "p3a3", direction: "across", row: 3, col: 0, answer: "ANGELA", clue: "Accountant who runs a very strict party planning committee." },
-          { id: "p3a6", direction: "across", row: 5, col: 4, answer: "MOSE", clue: "Dwight's cousin at Schrute Farms." },
-          { id: "p3a8", direction: "across", row: 7, col: 2, answer: "SABRE", clue: "Company that buys Dunder Mifflin." },
-          { id: "p3a9", direction: "across", row: 9, col: 4, answer: "TEAPOT", clue: "Gift Jim gives Pam during Secret Santa." },
-          { id: "p3d2", direction: "down", row: 1, col: 9, answer: "MICHAEL", clue: "Regional manager with a flair for meetings." },
-          { id: "p3d4", direction: "down", row: 3, col: 11, answer: "LUNCH", clue: "What the office often turns into a whole production." },
-          { id: "p3d5", direction: "down", row: 3, col: 8, answer: "ANDY", clue: "Cornell-loving salesman nicknamed the Nard Dog." },
-          { id: "p3d7", direction: "down", row: 5, col: 7, answer: "ERIN", clue: "Receptionist after Pam leaves the front desk." }
+        gridRows: [
+          "#####D##K##",
+          "#####ANGELA",
+          "#####R##L##",
+          "#####R##L##",
+          "###G#Y##Y##",
+          "#STANLEY###",
+          "###B#######",
+          "##MEREDITH#",
+          "#####R###O#",
+          "PHYLLIS##L#",
+          "#####N###L#",
+          "######ANDY#"
         ]
       },
       {
         name: "Final Dundie",
-        rows: 11,
-        cols: 12,
-        entries: [
-          { id: "p4a1", direction: "across", row: 1, col: 1, answer: "SCHRUTE", clue: "Dwight's beet-farming family name." },
-          { id: "p4a4", direction: "across", row: 3, col: 0, answer: "VANCE", clue: "Last name in the warehouse-adjacent company name." },
-          { id: "p4a6", direction: "across", row: 5, col: 3, answer: "CASINO", clue: "Fundraiser night that becomes important for Jim and Pam." },
-          { id: "p4a8", direction: "across", row: 7, col: 1, answer: "FLONKERTON", clue: "Made-up Olympic event involving paper boxes." },
-          { id: "p4a9", direction: "across", row: 9, col: 6, answer: "HOLLY", clue: "HR rep who becomes Michael's match." },
-          { id: "p4d2", direction: "down", row: 1, col: 11, answer: "CHARLES", clue: "Miner who briefly makes Jim's job much harder." },
-          { id: "p4d3", direction: "down", row: 1, col: 10, answer: "UTICA", clue: "Branch Karen manages after leaving Scranton." },
-          { id: "p4d5", direction: "down", row: 3, col: 3, answer: "CECE", clue: "Jim and Pam's first child." },
-          { id: "p4d7", direction: "down", row: 5, col: 0, answer: "NELLIE", clue: "Character who claims Andy's manager chair." }
+        gridRows: [
+          "SCRANTON####",
+          "###T########",
+          "###H########",
+          "#P#L########",
+          "WAREHOUSE##C",
+          "#P#A###A###A",
+          "#E#D#V#B###S",
+          "#R###A#R#U#I",
+          "##FLONKERTON",
+          "#####C###I#O",
+          "##CECE###C##",
+          "#########A##"
         ]
       }
     ];
+
+    const clueBank = {
+      ANDY: "Cornell-loving salesman nicknamed the Nard Dog.",
+      ANGELA: "Accountant who runs the party planning committee with iron control.",
+      ATHLEAD: "Sports marketing company Jim joins in Philadelphia.",
+      BEETS: "Dwight's Schrute Farms crop.",
+      CASINO: "Fundraiser night where Jim finally tells Pam how he feels.",
+      CECE: "Jim and Pam's first child.",
+      CHILI: "Kevin's famous dish that ends up on the office floor.",
+      CREED: "Mysterious quality assurance employee with a very strange past.",
+      DARRYL: "Warehouse foreman who later works upstairs.",
+      DUNDER: "First half of the paper company name.",
+      DUNDIES: "Michael's annual employee awards.",
+      DWIGHT: "Assistant to the regional manager.",
+      ERIN: "Receptionist who replaces Pam at the front desk.",
+      FLONKERTON: "Office Olympics event played with paper boxes.",
+      GABE: "Tall Sabre employee who dates Erin.",
+      HOLLY: "HR representative who becomes Michael's match.",
+      JAN: "Michael's former boss and complicated ex.",
+      JELLO: "Substance Jim uses for one of his classic Dwight pranks.",
+      JIM: "Salesman known for camera looks and pranks.",
+      KELLY: "Customer service rep with strong opinions about celebrities and Ryan.",
+      KEVIN: "Accountant famous for chili and poker-face math.",
+      MEREDITH: "Supplier relations employee with a wild streak.",
+      MICHAEL: "Regional manager of the Scranton branch.",
+      MIFFLIN: "Second half of the paper company name.",
+      MOSE: "Dwight's cousin at Schrute Farms.",
+      OSCAR: "Accountant known for being especially precise.",
+      PAM: "Receptionist turned salesperson and artist.",
+      PAPER: "Product Dunder Mifflin sells.",
+      PHYLLIS: "Saleswoman married to Bob Vance.",
+      PRANK: "Jim's favorite office hobby.",
+      ROY: "Warehouse worker once engaged to Pam.",
+      RYAN: "The temp who rises and falls at corporate.",
+      SABRE: "Company that buys Dunder Mifflin.",
+      SCHRUTE: "Dwight's beet-farming family name.",
+      SCRANTON: "Pennsylvania city where the main branch is based.",
+      STANLEY: "Salesman who lives for Pretzel Day.",
+      TEAPOT: "Secret Santa gift Jim gives Pam.",
+      TOBY: "HR representative Michael famously cannot stand.",
+      UTICA: "Branch Karen manages after leaving Scranton.",
+      VANCE: "Last name in Bob's warehouse-adjacent company name.",
+      WAREHOUSE: "Downstairs part of the branch where Darryl works."
+    };
+
+    function clueFor(answer) {
+      return clueBank[answer] || "The Office reference.";
+    }
+
+    function entriesFromGridRows(puzzle, puzzleIndex) {
+      const entries = [];
+
+      puzzle.gridRows.forEach((rowText, row) => {
+        let col = 0;
+        while (col < rowText.length) {
+          if (rowText[col] !== "#" && (col === 0 || rowText[col - 1] === "#")) {
+            let answer = "";
+            let end = col;
+            while (end < rowText.length && rowText[end] !== "#") answer += rowText[end++];
+            if (answer.length > 1) {
+              entries.push({ id: `p${puzzleIndex + 1}a${entries.length + 1}`, direction: "across", row, col, answer, clue: clueFor(answer) });
+            }
+            col = end;
+          } else {
+            col += 1;
+          }
+        }
+      });
+
+      for (let col = 0; col < puzzle.cols; col += 1) {
+        let row = 0;
+        while (row < puzzle.rows) {
+          if (puzzle.gridRows[row][col] !== "#" && (row === 0 || puzzle.gridRows[row - 1][col] === "#")) {
+            let answer = "";
+            let end = row;
+            while (end < puzzle.rows && puzzle.gridRows[end][col] !== "#") answer += puzzle.gridRows[end++][col];
+            if (answer.length > 1) {
+              entries.push({ id: `p${puzzleIndex + 1}d${entries.length + 1}`, direction: "down", row, col, answer, clue: clueFor(answer) });
+            }
+            row = end;
+          } else {
+            row += 1;
+          }
+        }
+      }
+
+      return entries;
+    }
+
+    puzzles.forEach((puzzle, index) => {
+      puzzle.rows = puzzle.gridRows.length;
+      puzzle.cols = puzzle.gridRows[0].length;
+      puzzle.entries = entriesFromGridRows(puzzle, index);
+    });
 
     const boardEl = document.querySelector("#board");
     const scoreEl = document.querySelector("#score");
     const timerEl = document.querySelector("#timer");
     const puzzleCounterEl = document.querySelector("#puzzleCounter");
     const puzzleNameEl = document.querySelector("#puzzleName");
-    const directionHintEl = document.querySelector("#directionHint");
     const trophiesEl = document.querySelector("#trophies");
     const messageEl = document.querySelector("#message");
     const acrossCluesEl = document.querySelector("#acrossClues");
     const downCluesEl = document.querySelector("#downClues");
     const mobileEntryEl = document.querySelector("#mobileEntry");
+    const adminNextBtn = document.querySelector("#adminNextBtn");
+    const adminMode = new URLSearchParams(window.location.search).has("admin") || new URLSearchParams(window.location.search).has("cheat");
 
     const state = {
       puzzleIndex: 0,
@@ -577,7 +681,6 @@
       renderScoreboard();
       renderBoard();
       renderClues();
-      updateDirectionHint();
     }
 
     function renderScoreboard() {
@@ -830,10 +933,6 @@
       timerEl.textContent = `${minutes}:${seconds}`;
     }
 
-    function updateDirectionHint() {
-      directionHintEl.textContent = state.direction === "across" ? "Across" : "Down";
-    }
-
     function focusMobileEntry() {
       mobileEntryEl.value = "";
       mobileEntryEl.focus({ preventScroll: true });
@@ -908,6 +1007,15 @@
     document.querySelector("#submitBtn").addEventListener("click", submitPuzzle);
     document.querySelector("#checkBtn").addEventListener("click", checkLetters);
     document.querySelector("#clearBtn").addEventListener("click", clearPuzzle);
+    adminNextBtn.addEventListener("click", () => {
+      messageEl.textContent = "Admin mode: puzzle advanced.";
+      loadPuzzle(state.puzzleIndex + 1);
+    });
+
+    if (adminMode) {
+      adminNextBtn.hidden = false;
+      messageEl.textContent = "Admin mode enabled.";
+    }
 
     setInterval(updateTimer, 1000);
     updateTimer();
